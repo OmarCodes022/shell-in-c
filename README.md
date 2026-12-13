@@ -1,6 +1,6 @@
 # 42sh
 
-**A tcsh-flavoured Unix shell written from scratch in C: scripting, aliases, history, custom prompts and a git-aware prompt, with zero external dependencies.**
+**We built our own Unix shell from zero in C: its own parser, its own line editor, scripting, aliases, history and a git-aware prompt. Zero external dependencies.**
 
 ```sh
 > set name=world
@@ -59,17 +59,7 @@ The functional test runner in `tests/` supports inline cases and file-based scri
 
 ## Team
 
-Built by a team of students:
-[Christophe Dronne](https://github.com/Bard-Gaming) (parser and line-editing libraries, core shell),
-[Omar Ahmed](https://github.com/OmarCodes022),
-Jules Nourdin, Julien Berson and Younes Sarouti.
-
-**My part (Omar):**
-- Custom `PS1` prompt engine and the git branch integration.
-- `set`, `unset`, `which`, `where` and `repeat` builtins, with alias resolution in `which` and `where`.
-- `.42shrc` loading, `precmd` and `cwdcmd` hooks, `ignoreeof`.
-- History file storage and lookup.
-- The functional test runner (file-based tests, comments, error output comparison).
+A group project, built by a team of students.
 
 ## License
 
