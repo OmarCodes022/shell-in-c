@@ -1,61 +1,74 @@
+<div align="center">
+
 # 42sh
 
-**We built our own Unix shell from zero in C: its own parser, its own line editor, scripting, aliases, history and a git-aware prompt. Zero external dependencies.**
+**A tcsh-style shell built from zero in C: its own parser, its own line editor, a git-aware prompt.**
+
+![C](https://img.shields.io/badge/language-C-00599C?logo=c&logoColor=white)
+![Build](https://img.shields.io/badge/build-make-427819?logo=gnu&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
+![License](https://img.shields.io/badge/license-GPLv3-blue)
+
+<img src="docs/demo.png" alt="42sh session: variables, pipes, aliases, && / ||, if, repeat and history, with the git branch in the prompt" width="900">
+
+<sub>A real session, captured from <code>./42sh</code> in a pseudo-terminal, inside this repository (hence <code>(main)</code>).</sub>
+
+</div>
+
+## Highlights
+
+- **tcsh flavored language**: pipes, `;`, `&&`, `||`, `<`, `>`, `>>`, backtick substitution and globbing.
+- **Scripting**: `if` / `then` / `else` / `endif`, `foreach`, `while`, run from a script file or piped stdin.
+- **Variables**: `set` / `unset`, `setenv` / `unsetenv`, and `$?` for the last exit status.
+- **Aliases** (`alias`, `unalias`) that `which` and `where` understand.
+- **Own line editor** (`lib/42readline`) with tab completion for commands, paths and aliases.
+- **Persistent history** in your home directory, browsable with `history`.
+- **Prompt you can shape** with `PS1` (`\u`, `\w`, `\W`, `\g`); the default one shows the current git branch.
+- **Startup and hooks**: `~/.42shrc`, `precmd` and `cwdcmd` aliases, `ignoreeof`.
+
+<details>
+<summary><b>Scripting, also a real run</b></summary>
+<br>
+<img src="docs/scripting.png" alt="42sh running a script with foreach and while loops" width="800">
+</details>
+
+## Quickstart
 
 ```sh
-> set name=world
-> echo hello $name | cat
-hello world
-> alias ll ls -l
-> repeat 3 echo beat
-beat
-beat
-beat
-> if ( 1 ) then
-? echo scripted
-? endif
-scripted
+make
+./42sh
+./42sh script.csh     # or: cat script.csh | ./42sh
 ```
 
-## Features
+## How it works
 
-**Language**
-- Pipes, `;`, `&&`, `||`, input and output redirections (`<`, `<<`, `>`, `>>`).
-- `if` / `then` / `endif`, `while` and `for` loops.
-- Local variables (`set`, `unset`) and environment variables (`setenv`, `unsetenv`, `env`), with `$?` exit status.
-- Aliases (`alias`, `unalias`), resolved by `which` and `where` too.
-- Runs scripts passed as files, not only interactive input.
+```mermaid
+flowchart LR
+    A[42readline<br/>line editing, completion] --> B[42parser<br/>tokens to syntax tree]
+    B --> C[interpreter<br/>variables, aliases, globs]
+    C --> D{builtin?}
+    D -- yes --> E[run in the shell]
+    D -- no --> F[fork + exec<br/>pipes and redirections]
+    E --> G[history, $?, prompt]
+    F --> G
+```
 
-**Interactive experience**
-- Custom line editing through its own readline library.
-- Persistent command history (`history`) saved to a file.
-- **Custom prompt** via `PS1` with `\u`, `\w` and `\W`, plus a **git integration** that shows the current branch, fish-style.
-- `~/.42shrc` loaded at startup, `precmd` and `cwdcmd` hooks, `ignoreeof`.
-
-**Builtins**
-`cd`, `echo`, `exit`, `exec`, `env`, `setenv`, `unsetenv`, `set`, `unset`, `alias`, `unalias`, `history`, `repeat`, `which`, `where`, `reload`, `version`.
-
+Builtins: `alias cd echo env exec exit history reload repeat set setenv unalias unset unsetenv version where which`.
 Full reference in [`docs/`](docs/): [builtins](docs/builtins.org), [operators](docs/operators.org), [statements](docs/statements.org), [variables](docs/variables.org).
 
-## Build and run
+## Project layout
 
-Needs `gcc` and GNU `make`. No other dependency.
-
-```sh
-make            # release build, produces ./42sh
-./42sh
+```
+main.c              entry point
+src/shell/          main loop, interpreter, history, autocomplete, prompt
+src/builtins/       one file per builtin
+src/data/           shell state: variables, aliases, environment
+lib/42parser/       parser library
+lib/42readline/     line editor library
+tests/              Criterion unit tests and tcsh-compared functional tests
 ```
 
-Other builds: `make debug`, `make sanitize` (AddressSanitizer, for testing). `make fclean` removes everything.
-
-## Tests
-
-```sh
-make tests_run      # unit tests (Criterion), then `gcovr .` for coverage
-make ftests_run     # functional tests: compares 42sh output against tcsh
-```
-
-The functional test runner in `tests/` supports inline cases and file-based scripts (`##file`).
+`make debug` and `make sanitize` (AddressSanitizer) for development, `make tests_run` / `make ftests_run` for the test suites.
 
 ## Team
 
@@ -63,4 +76,4 @@ A group project, built by a team of students.
 
 ## License
 
-See [LICENSE](LICENSE).
+GPLv3, see [LICENSE](LICENSE).
