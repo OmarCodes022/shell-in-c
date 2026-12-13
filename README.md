@@ -1,6 +1,6 @@
 <div align="center">
 
-# 42sh
+# shell-in-c
 
 **A tcsh-style shell built from zero in C: its own parser, its own line editor, a git-aware prompt.**
 
