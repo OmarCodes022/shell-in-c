@@ -77,3 +77,7 @@ A group project, built by a team of students.
 ## License
 
 GPLv3, see [LICENSE](LICENSE).
+
+---
+
+Want to see a shell I built on my own? Check out [mysh](https://github.com/OmarCodes022/mysh).
